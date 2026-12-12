@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- This page is the only one allowed to reach localhost. Nothing else leaves the device. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src http://localhost:11434 http://127.0.0.1:11434; form-action 'none'; base-uri 'none'">
+<title>قراءة — رأي نموذج محلي (اختياري)</title>
+<link rel="stylesheet" href="../../css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>رأي نموذج محلي</h1>
+    <p>اختياري ومتوقف افتراضيا. يعمل فقط مع نموذج على هذا الجهاز عبر localhost. لا يغيّر الدرجة ولا التصنيف.</p>
+  </div>
+</header>
+
+<p class="privacy">هذه الصفحة وحدها مسموح لها بالاتصال بـ localhost. الصفحة الرئيسية للتطبيق ممنوعة من أي اتصال.</p>
+
+<main>
+  <div class="card">
+    <label class="field block"><span>النص</span>
+      <textarea id="passage" rows="2" lang="ar" dir="rtl">قال الطبيب إن الغذاء الصحي يساعد الطفل على النمو</textarea>
+    </label>
+    <label class="field block"><span>ما قرأه الطفل</span>
+      <textarea id="reading" rows="2" lang="ar" dir="rtl">قال الطبيب إن الغذاء الصحي يساعد الطفل على النمو</textarea>
+    </label>
+    <div class="row">
+      <label class="field"><span>اللهجة</span>
+        <select id="dialect">
+          <option value="none">بدون</option>
+          <option value="egypt">مصرية</option>
+          <option value="gulf">خليجية</option>
+        </select>
+      </label>
+      <label class="field"><span>عنوان النموذج المحلي</span>
+        <input id="endpoint" type="text" value="http://localhost:11434" dir="ltr">
+      </label>
+      <label class="field"><span>اسم النموذج</span>
+        <input id="model" type="text" value="qwen2.5:7b" dir="ltr">
+      </label>
+    </div>
+    <p class="hint" id="warn"></p>
+    <div class="row actions"><button id="run" class="primary">اسأل النموذج</button></div>
+    <div id="out"></div>
+  </div>
+  <p class="hint">شغّل Ollama أولا: <span dir="ltr">ollama run qwen2.5:7b</span>. لم يُختبر هذا الجزء مع نموذج حقيقي في بيئة البناء.</p>
+</main>
+
+<script src="../../js/core/engine.js"></script>
+<script src="llm.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
