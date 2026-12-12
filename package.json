@@ -1,0 +1,16 @@
+{
+  "name": "qaraa",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Qara'a: offline Arabic reading-support agent for children with dyslexia risk (screening aid, not a diagnosis)",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run.js",
+    "smoke": "node tests/browser-smoke.mjs",
+    "synthetic": "python3 training/gen_synthetic.py 200"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
