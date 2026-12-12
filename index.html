@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- No network, by policy: connect-src 'none' makes any fetch, XHR or WebSocket fail. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>قراءة | Qara'a</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1 id="appTitle">قراءة</h1>
+    <p data-i18n="appSub"></p>
+  </div>
+  <div class="tools">
+    <label class="field small"><span data-i18n="learner"></span><select id="learner"></select></label>
+    <button id="btnNewLearner" class="ghost" data-i18n="newLearner"></button>
+    <button id="btnLang" class="ghost">English</button>
+    <button id="btnSettings" class="ghost" data-i18n="settings"></button>
+  </div>
+</header>
+
+<p class="privacy" data-i18n="privacy"></p>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="read" data-i18n="tabRead" role="tab"></button>
+  <button class="tab" data-tab="result" data-i18n="tabResult" role="tab"></button>
+  <button class="tab" data-tab="train" data-i18n="tabTrain" role="tab"></button>
+  <button class="tab" data-tab="log" data-i18n="tabLog" role="tab"></button>
+</nav>
+
+<main>
+
+  <section id="pane-read" class="pane active">
+    <div class="card">
+      <h2 data-i18n="h1Read"></h2>
+
+      <div class="row">
+        <span class="label" data-i18n="modeLabel"></span>
+        <label class="chip"><input type="radio" name="mode" value="typed" checked><span data-i18n="modeTyped"></span></label>
+        <label class="chip"><input type="radio" name="mode" value="tap"><span data-i18n="modeTap"></span></label>
+      </div>
+      <p class="hint" id="modeHint"></p>
+
+      <div class="row">
+        <label class="field"><span data-i18n="passageLabel"></span><select id="passage"></select></label>
+        <label class="field"><span data-i18n="dialectLabel"></span><select id="dialect"></select></label>
+      </div>
+
+      <label class="field block"><span data-i18n="customLabel"></span>
+        <textarea id="custom" rows="2" data-i18n-ph="customPh" lang="ar" dir="rtl"></textarea>
+      </label>
+
+      <div class="card inner">
+        <div class="label" data-i18n="targetLabel"></div>
+        <div id="target" class="target" lang="ar" dir="rtl"></div>
+        <div id="tapBar" class="hint hidden">
+          <span data-i18n="tapHint"></span> <b id="tapCount">0</b> <span data-i18n="tapMarked"></span>
+          <button id="btnTapClear" class="link" data-i18n="tapClear"></button>
+        </div>
+      </div>
+
+      <label class="field block" id="readWrap"><span data-i18n="readLabel"></span>
+        <textarea id="read" rows="3" data-i18n-ph="readPh" lang="ar" dir="rtl"></textarea>
+      </label>
+
+      <div class="row">
+        <button id="btnTimer" class="ghost" data-i18n="timerStart"></button>
+        <span id="timerOut" class="mono"></span>
+        <button id="btnTimerReset" class="link" data-i18n="timerReset"></button>
+      </div>
+      <p class="hint" data-i18n="timerHint"></p>
+
+      <div class="row actions">
+        <button id="btnAnalyze" class="primary" data-i18n="btnAnalyze"></button>
+        <button id="btnDemoA" class="ghost" data-i18n="btnDemoA"></button>
+        <button id="btnDemoB" class="ghost" data-i18n="btnDemoB"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pane-result" class="pane">
+    <div class="card">
+      <h2 data-i18n="h2Result"></h2>
+      <div id="result"><p class="hint" data-i18n="emptyResult"></p></div>
+      <div class="row actions">
+        <button id="btnPrint" class="ghost" data-i18n="btnPrint"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pane-train" class="pane">
+    <div class="card">
+      <h2 data-i18n="h3Train"></h2>
+      <div id="plan"><p class="hint" data-i18n="planEmpty"></p></div>
+    </div>
+  </section>
+
+  <section id="pane-log" class="pane">
+    <div class="card">
+      <h2 data-i18n="h4Log"></h2>
+      <div id="statCards" class="stats"></div>
+
+      <h3 data-i18n="trendTitle"></h3>
+      <div id="trend" class="chart"></div>
+
+      <h3 data-i18n="sessionsTitle"></h3>
+      <div id="sessions"></div>
+
+      <h3 data-i18n="topConfTitle"></h3>
+      <div id="topConf"></div>
+
+      <h3 data-i18n="notesTitle"></h3>
+      <textarea id="learnerNote" rows="2" data-i18n-ph="notesPh"></textarea>
+      <div class="row"><button id="btnSaveNote" class="ghost" data-i18n="btnSaveNote"></button><span id="noteMsg" class="ok small"></span></div>
+
+      <h3 data-i18n="logsTitle"></h3>
+      <div class="row">
+        <label class="field small"><span data-i18n="logFilterLabel"></span>
+          <select id="logFilter">
+            <option value="all" data-i18n="logFilterAll"></option>
+            <option value="analyze" data-i18n="logFilterAnalyze"></option>
+            <option value="tap_analyze" data-i18n="logFilterAnalyze"></option>
+            <option value="exercise_answer" data-i18n="logFilterExercise"></option>
+            <option value="settings" data-i18n="logFilterSettings"></option>
+            <option value="export" data-i18n="logFilterExport"></option>
+          </select>
+        </label>
+      </div>
+      <div id="logTable" class="logtable"></div>
+
+      <div class="row actions">
+        <button id="btnExportSessions" class="ghost" data-i18n="btnExportSessions"></button>
+        <button id="btnExportLog" class="ghost" data-i18n="btnExportLog"></button>
+        <button id="btnExportCsv" class="ghost" data-i18n="btnExportCsv"></button>
+        <button id="btnExportDataset" class="ghost" data-i18n="btnExportDataset"></button>
+        <button id="btnWipe" class="danger" data-i18n="btnWipe"></button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<dialog id="settings">
+  <form method="dialog" class="settings">
+    <h2 data-i18n="setTitle"></h2>
+
+    <label class="field block"><span data-i18n="setLang"></span>
+      <select id="setLang"><option value="ar">العربية</option><option value="en">English</option></select>
+    </label>
+    <label class="field block"><span data-i18n="setDialect"></span>
+      <select id="setDialect"></select>
+    </label>
+    <label class="field block"><span data-i18n="setFont"></span>
+      <input id="setFont" type="range" min="90" max="150" step="5" value="100">
+    </label>
+    <label class="check"><input id="setContrast" type="checkbox"><span data-i18n="setContrast"></span></label>
+
+    <h3 data-i18n="rulesTitle"></h3>
+    <p class="hint"><span data-i18n="rulesStatus"></span>: <b id="rulesStatus">-</b></p>
+    <div class="row">
+      <button id="btnRulesExport" class="ghost" type="button" data-i18n="rulesExport"></button>
+      <label class="filebtn"><span data-i18n="rulesImport"></span><input id="rulesImport" type="file" accept="application/json,.json"></label>
+    </div>
+    <label class="field block"><span data-i18n="reviewerLabel"></span>
+      <input id="reviewer" type="text" maxlength="24" data-i18n-ph="reviewerPh" autocomplete="off">
+    </label>
+
+    <h3 data-i18n="storageTitle"></h3>
+    <p class="hint"><span id="storageUsed">-</span> <span data-i18n="storageUsed"></span></p>
+
+    <h3 data-i18n="privacyTitle"></h3>
+    <p class="hint" data-i18n="privacyDetail"></p>
+
+    <h3 data-i18n="aboutTitle"></h3>
+    <p class="hint" data-i18n="aboutText"></p>
+    <p class="hint"><span data-i18n="versionLabel"></span>: <b id="version">-</b></p>
+
+    <div class="row actions">
+      <button class="primary" value="close" data-i18n="close"></button>
+    </div>
+  </form>
+</dialog>
+
+<div id="printArea"></div>
+
+<script src="js/core/i18n.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/log.js"></script>
+<script src="js/data/lexicon.js"></script>
+<script src="js/core/engine.js"></script>
+<script src="js/core/plan.js"></script>
+<script src="js/core/rules.js"></script>
+<script src="js/ui/app.js"></script>
+</body>
+</html>
