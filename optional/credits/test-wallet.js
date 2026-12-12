@@ -1,0 +1,31 @@
+var W = require('./wallet.js'), G = require('./generator-core.js'), assert = require('assert');
+var mem = function () { var m = {}; return { getItem: function (k) { return m[k] || null; }, setItem: function (k, v) { m[k] = v; }, m: m }; };
+(async function () {
+  var k = await G.newKeyPair(), priv = await G.unwrapKey(await G.wrapKey(k.pkcs8, k.spki, 'correct-horse-1'), 'correct-horse-1');
+  var k2 = await G.newKeyPair(), priv2 = await G.unwrapKey(await G.wrapKey(k2.pkcs8, k2.spki, 'correct-horse-2'), 'correct-horse-2');
+  var c1 = await W.signToken(priv, { credits: 50, expiryDays: 30 }), c2 = await W.signToken(priv, { credits: 10, expiryDays: 0 }), forged = await W.signToken(priv2, { credits: 999 });
+  assert.strictEqual(c1.token.replace(/-/g, '').length, 120);
+  var st = mem(), w = new W.Wallet(st, k.spki);
+  assert(w.canAfford('analyze') && w.charge('analyze') && !w.active(), 'free until a signed price table is imported');
+  var prices = await W.signDoc(priv, { format: 'qaraa-prices-1', version: 1, starter: 3, prices: { analyze: 2, llm: 1, exportReview: 20, report: 0 } });
+  assert((await w.applyPrices(prices)).ok); assert.strictEqual(w.s.credits, 3);
+  assert(!(await w.applyPrices(prices)).ok, 'same version cannot be replayed (no double starter)');
+  assert(!(await new W.Wallet(mem(), k.spki).applyPrices(await W.signDoc(priv2, { format: 'qaraa-prices-1', version: 5, prices: { analyze: 0, llm: 0, exportReview: 0, report: 0 } }))).ok, 'prices signed by another key rejected');
+  var tam = JSON.parse(prices.payload); tam.version = 9; tam.prices.analyze = 0; assert(!(await new W.Wallet(mem(), k.spki).applyPrices({ payload: JSON.stringify(tam), signature: prices.signature })).ok, 'tampered price table rejected');
+  assert.strictEqual((await w.redeem(forged.token)).err, 'invalid', 'card signed by another key rejected');
+  var bad = c1.token.slice(0, 20) + (c1.token[20] === '2' ? '3' : '2') + c1.token.slice(21); assert.strictEqual((await w.redeem(bad)).err, 'invalid', 'altered card rejected');
+  assert.strictEqual((await w.redeem('2222-2222')).err, 'invalid');
+  var r = await w.redeem(c1.token.toLowerCase()); assert(r.ok && r.balance === 53, 'valid card, case/dash tolerant');
+  assert.strictEqual((await w.redeem(c1.token)).err, 'used', 'single use on this device');
+  assert(w.charge('analyze') && w.s.credits === 51); assert(w.charge('report') && w.s.credits === 51);
+  var w2 = new W.Wallet(st, k.spki); assert.strictEqual(w2.s.credits, 51, 'persists');
+  var wl = new W.Wallet(mem(), k.spki); await wl.applyPrices(prices); wl.s.credits = 1; assert(!wl.canAfford('analyze') && !wl.charge('analyze') && wl.s.credits === 1, 'refuses when credits are short');
+  var rl = await W.signDoc(priv, { format: 'qaraa-revoke-list-1', serials: [c2.serial] }); assert.strictEqual((await w.applyRevocations(rl)).added, 1);
+  assert.strictEqual((await w.redeem(c2.token)).err, 'revoked');
+  var old = await W.signToken(priv, { credits: 5, expiryDays: 1 }); assert.strictEqual((await w.redeem(old.token, Date.now() + 5 * 86400000)).err, 'expired');
+  assert.strictEqual((await new W.Wallet(mem(), '').redeem(c2.token)).err, 'no_key');
+  // honest limit, demonstrated: the same card works on a second device; editing storage changes credits
+  var dev2 = new W.Wallet(mem(), k.spki); assert((await dev2.redeem(c2.token)).ok, 'same card works once on EACH device (known limit)');
+  var e = JSON.parse(st.m['qaraa.wallet']); e.credits = 100000; st.setItem('qaraa.wallet', JSON.stringify(e)); assert.strictEqual(new W.Wallet(st, k.spki).s.credits, 100000, 'local credits are editable (known limit)');
+  console.log('ALL WALLET TESTS PASSED');
+})().catch(function (e) { console.error('FAIL', e); process.exit(1); });
