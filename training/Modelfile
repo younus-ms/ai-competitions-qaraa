@@ -1,0 +1,5 @@
+# After merging the LoRA adapter and converting to GGUF (llama.cpp), run:  ollama create qaraa -f Modelfile
+# Replace the path with your converted file. Not tested in this project.
+FROM ./qaraa-merged.gguf
+PARAMETER temperature 0
+SYSTEM You label Arabic reading attempts by children word by word. You support teachers and never diagnose.
