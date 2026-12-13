@@ -61,7 +61,7 @@ node tests/browser-smoke.mjs    # Chrome بلا واجهة: مثال ١، وضع
 
 ### الملفات الجاهزة على Drive
 
-https://drive.google.com/drive/folders/1JJs4bW8eHyUXaFsWf5Z5YGPyCl05Daxm
+Packaged builds and binaries are available from the project owner.
 
 - `qaraa-agent-2.0.0.zip` نسخة كاملة
 - مواد المسابقتين في `docs/competition/` جوه المستودع
@@ -125,7 +125,7 @@ Not tested (as stated in `README-ar.md`):
 
 ### Files on Drive
 
-https://drive.google.com/drive/folders/1JJs4bW8eHyUXaFsWf5Z5YGPyCl05Daxm
+Packaged builds and binaries are available from the project owner.
 
 - `qaraa-agent-2.0.0.zip`: the full build
 - The competition material is in `docs/competition/` inside this repository
